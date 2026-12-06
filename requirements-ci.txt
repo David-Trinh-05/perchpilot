@@ -1,0 +1,7 @@
+# CPU-only test set used by CI. Versions match the development environment
+# (numpy 1.26.4); newer matplotlib breaks the 3D video test.
+# Install torch separately: pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+scipy==1.11.4
+matplotlib==3.8.4
+pytest
