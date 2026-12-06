@@ -25,7 +25,7 @@ jobs:
       - run: |
           rustup toolchain install 1.97.1 --profile minimal -c clippy -c rustfmt
           rustup default 1.97.1
-      - run: cargo fmt --manifest-path rs/Cargo.toml --check
+      - run: cargo fmt --all --manifest-path rs/Cargo.toml --check
       - run: cargo clippy --manifest-path rs/Cargo.toml --release --all-targets -- -D warnings
       # The two parity tests are #[ignore]: they need checkpoints and SITL logs that are not in the repo.
       - run: cargo test --manifest-path rs/Cargo.toml --release
