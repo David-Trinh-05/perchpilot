@@ -1,6 +1,8 @@
 # PerchPilot
 
-Quadrotor learning **agile perching on inclined plates (55–70°) mounted on a moving cart (0–3 m/s)**, with **attachment verification before motors-off** and a full **perch–rest–depart** cycle. Simulation only: a GPU PyTorch simulator, Gazebo Harmonic and PX4 v1.15.4 SITL. No truth pose at test time and no depth camera.
+[![CI](https://github.com/David-Trinh-05/perchpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/David-Trinh-05/perchpilot/actions/workflows/ci.yml)
+
+Quadrotor learning **agile perching on inclined plates (55–70°) mounted on a moving cart (0–3 m/s)**, with **attachment verification before motors-off** and a full **perch–rest–depart** cycle. Simulation only: a GPU PyTorch simulator, Gazebo Harmonic and PX4 v1.15.4 SITL. No truth pose at test time and no depth camera. The simulator samples the plate angle and cart speed over these ranges; the SITL evaluations in this repository fix the plate at 65° and use cart speeds of 0, 1.5 and 3 m/s ([details](docs/RESULTS.md)).
 
 Course project for *Robotics & AI (PRRO317129)*. Detailed setup and reproduction commands (Vietnamese): [`README_vi.md`](README_vi.md).
 
@@ -10,12 +12,20 @@ Course project for *Robotics & AI (PRRO317129)*. Detailed setup and reproduction
 | [`rl/`](rl) | Minimal PPO (asymmetric critic, warm start with input expansion) |
 | [`q2/`](q2) | Attachment verification: dataset, 1D-CNN belief net, decision rules (learned D-thr, FSM baselines B4a–B4e), locked-threshold evaluation protocol with paired bootstrap |
 | [`ros/`](ros) | ROS 2 nodes: policy node, tag/camera simulator, evaluator, Q2 verifier, browser dashboard; weight export for the Rust node |
-| [`rs/`](rs) | Onboard node rewritten in Rust: `perch_core` (perception KF, phase machine, Q2 rules, pure-Rust f32 MLP/1D-CNN inference) and `perch_node` (ROS 2 via `r2r`). Same topics and log format as the Python node; parity ≤ 5e-6, inference p95 0.11 ms in SITL |
+| [`rs/`](rs) | Onboard node rewritten in Rust: `perch_core` (perception KF, phase machine, Q2 rules, pure-Rust f32 MLP/1D-CNN inference) and `perch_node` (ROS 2 via `r2r`). Same topics and log format as the Python node; parity ≤ 5e-6 on policy and belief outputs (replayed commands ≤ 1.1e-5), inference p95 0.11 ms in SITL |
 | [`gz/`](gz) | Gazebo world, `x500_perch` model, `HoldPad` C++ system plugin (finite holding force, load cell, optical slip sensor) |
 | [`px4_patches/`](px4_patches) | PX4 patch: "perch mode" so the land detector allows re-arming on a moving vehicle |
 | [`scripts/`](scripts) | Training, evaluation, sensitivity, isolated SITL launch, batch SITL evaluation, tables, figures, video from logs |
 
 ## Quick start
+
+No GPU, ROS or data needed (3 Rust tests, about 10 s after the first build):
+
+```bash
+(cd rs && cargo test --release)
+```
+
+The full CPU test set and the C++ plugin tests are listed in [`docs/RESULTS.md`](docs/RESULTS.md#what-anyone-can-run-no-gpu-no-ros-no-data). Training and SITL need the GPU/ROS setup below.
 
 ```bash
 PY=python3   # Python 3.12 with torch (CUDA), numpy, matplotlib
@@ -26,6 +36,19 @@ $PY scripts/train.py --name p1 --phase P1 --minutes 25 --calib --hist --asym --g
 (cd rs && cargo test --release)                                          # Rust core (no ROS needed)
 (cd rs && cargo build --release -p perch_node --features ros)          # Rust ROS 2 node (source ROS 2 Jazzy + px4_msgs first)
 ```
+
+## Results
+
+[`docs/RESULTS.md`](docs/RESULTS.md) lists each published number with its source, how it was re-checked and whether it needs local data. Headline: Rust and PyTorch agree to 5e-6 on policy and belief outputs; 10 Rust SITL trials at 1.5 m/s gave 10/10 touches and 9/10 full cycles.
+
+## Limitations
+
+- Simulation only. No real drone, no real contact or camera data.
+- SITL covers a 65° plate; 55–70° is the range sampled in the GPU simulator.
+- The Rust node has a SITL log at 1.5 m/s only (10 trials). Larger batches (0, 1.5, 3 m/s) used the Python node.
+- Checkpoints, logs and datasets are not published, so the parity and SITL numbers cannot yet be re-checked from a clone.
+- 10–20 SITL trials per setting is a small sample; see the confidence intervals in `ros/README_perch_node.md`.
+- Two tests that compare against an older simulator version skip on a clean clone.
 
 ## Notes
 
