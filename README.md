@@ -19,9 +19,9 @@ Course project for *Robotics & AI (PRRO317129)*. Detailed setup and reproduction
 
 ```bash
 PY=python3   # Python 3.12 with torch (CUDA), numpy, matplotlib
-$PY scripts/train.py --name g1 --phase P0 --minutes 30 --seed 1 --out_root runs   # Q1, privileged state, no delay
-$PY scripts/train.py --name p1 --phase P1 --minutes 25 --calib --hist --asym --gate --out_root runs \
-    --tw 1.9,2.6 --pad_offset 0.227 --init runs/g1/best.pt              # Q1 with PX4-like delay
+$PY scripts/train.py --name g1 --phase P0 --minutes 30 --seed 1 --out_root "${PERCHPILOT_DATA:-./data}/runs"   # Q1, privileged state, no delay
+$PY scripts/train.py --name p1 --phase P1 --minutes 25 --calib --hist --asym --gate --out_root "${PERCHPILOT_DATA:-./data}/runs" \
+    --tw 1.9,2.6 --pad_offset 0.227 --init "${PERCHPILOT_DATA:-./data}/runs/g1/best.pt"              # Q1 with PX4-like delay
 (cd gz/plugins/hold_pad && cmake -S . -B build && cmake --build build)  # Gazebo HoldPad plugin + C++ tests
 (cd rs && cargo test --release)                                          # Rust core (no ROS needed)
 (cd rs && cargo build --release -p perch_node --features ros)          # Rust ROS 2 node (source ROS 2 Jazzy + px4_msgs first)
@@ -29,6 +29,7 @@ $PY scripts/train.py --name p1 --phase P1 --minutes 25 --calib --hist --asym --g
 
 ## Notes
 
-- Default data paths assume `/home/sup/data/perchpilot/...`; pass the CLI arguments to change them.
+- Data paths default to `./data` from the current working directory. Set `PERCHPILOT_DATA` to reuse an existing data tree. Explicit CLI paths take precedence.
+- Set `PX4_DIR`, `PX4_ROS_SETUP` or `PERCH_PYTHON` for non-default PX4, ROS 2 workspace or Python locations.
 - Experiment logs, checkpoints, results and the written report are not included.
 - `gz/models/x500_perch` is derived from the PX4 `x500` model; see its `LICENSE`.

@@ -5,6 +5,7 @@ A) sim val windows (v6_full, 200 Hz IMU) vs the same windows with IMU cols 0-5 h
 B) SITL m4b windows at decision points (VERIFY rows, 80-sample windows from q2_samples): raw (held IMU) vs IMU
    linearly interpolated over the repeated samples (approximate 200 Hz).
 """
+import os
 import json
 import sys
 from pathlib import Path
@@ -12,11 +13,13 @@ from pathlib import Path
 import numpy as np
 import torch
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from perch_q2 import BeliefNet  # noqa: E402
 
 TAU = 0.44
-net = BeliefNet("/home/sup/data/perchpilot/runs/q2_belief_v6_full_s0")
+net = BeliefNet(str(DATA_ROOT / 'runs/q2_belief_v6_full_s0'))
 
 
 def run(W):
@@ -47,12 +50,12 @@ def summary(a, b, tag):
 
 
 out = {}
-X = np.load("/home/sup/data/perchpilot/q2data/v6_full/val/X_0000.npy")[:20000]
+X = np.load(str(DATA_ROOT / 'q2data/v6_full/val/X_0000.npy'))[:20000]
 base = run(X)
 for p in (0, 1):
     out[f"sim_hold_phase{p}"] = summary(base, run(hold(X, p)), f"sim val, IMU held phase {p}")
 
-rows = [json.loads(l) for l in open("/home/sup/data/perchpilot/sitl_eval/q2_probe_m4b/q2_samples.jsonl")]
+rows = [json.loads(l) for l in open(str(DATA_ROOT / 'sitl_eval/q2_probe_m4b/q2_samples.jsonl'))]
 Xs = np.array([r["x"] for r in rows if len(r["x"]) == 13], np.float32)
 P = np.array([r["phase"] for r in rows if len(r["x"]) == 13])
 Wl = []

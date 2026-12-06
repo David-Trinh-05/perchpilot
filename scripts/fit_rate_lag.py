@@ -1,7 +1,11 @@
 """Fit first-order lag + pure delay of the PX4 rate loop from g2_probe.json doublets."""
+import os
+from pathlib import Path
 import json, sys
 import numpy as np
-d = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "/home/sup/data/perchpilot/sitl/g2_probe.json"))
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+d = json.load(open(sys.argv[1] if len(sys.argv) > 1 else str(DATA_ROOT / 'sitl/g2_probe.json')))
 a = np.array(d["rate"])            # t, cmd r p y, gyro x y z, thr, z
 t = a[:, 0]; cmd = a[:, 1:4]; gyro = a[:, 4:7]
 dt = np.median(np.diff(t))

@@ -5,24 +5,27 @@ to 1.5 m/s and drives 10 s, stops; then the drone re-arms and takes off from
 the (now displaced) cart roof. Compares stock PX4 vs patched PX4 with perch
 mode on (env PERCH_MODE=1). Ground truth from gz for EKF error.
 """
+from pathlib import Path
 import json
 import math
 import os
 import sys
 import time
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 sys.path.insert(0, os.path.dirname(__file__))
 from g2_probe import Probe, gz_pub, gz_truth, VEHICLE_CMD_USER_1, PERCH_MODE  # noqa: E402
 import rclpy  # noqa: E402
 from px4_msgs.msg import VehicleCommand, VehicleStatus  # noqa: E402
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/sup/data/perchpilot/sitl/g2_ride.json"
+OUT = sys.argv[1] if len(sys.argv) > 1 else str(DATA_ROOT / 'sitl/g2_ride.json')
 
 
 def land_flags():
     """Sample vehicle_land_detected via the PX4 shell client of instance 7."""
     import subprocess
-    px4 = os.environ.get("PX4_DIR", "/home/sup/PX4-Autopilot") + "/build/px4_sitl_default/bin/px4-listener"
+    px4 = os.environ.get("PX4_DIR", str(DATA_ROOT / 'PX4-Autopilot')) + "/build/px4_sitl_default/bin/px4-listener"
     out = subprocess.run([px4, "--instance", "7", "vehicle_land_detected", "-n", "1"], capture_output=True, text=True, timeout=10).stdout
     flags = {}
     for line in out.splitlines():

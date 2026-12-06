@@ -8,12 +8,13 @@ and the two-sided Fisher exact p.
 
 Batches are pooled only when their effective configuration matches (node args, slip sensor, load cell, QoS, speeds,
 materials, REST, policy, HoldPad / PX4 binaries); the eval seed may differ. Trial rows come from
-/home/sup/data/perchpilot/sitl_eval/<name>/trials.jsonl (last row per trial id), configuration from
+${PERCHPILOT_DATA:-./data}/sitl_eval/<name>/trials.jsonl (last row per trial id), configuration from
 perchpilot/results/sitl_<name>.json.
 
     python perchpilot/ros/q2_pool.py [--json perchpilot/results/sitl_q2_pooled.json]
 """
 from __future__ import annotations
+import os
 
 import argparse
 import json
@@ -22,8 +23,10 @@ from pathlib import Path
 
 from scipy.stats import fisher_exact
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 ROOT = Path(__file__).resolve().parents[1]
-EVAL = Path("/home/sup/data/perchpilot/sitl_eval")
+EVAL = DATA_ROOT / 'sitl_eval'
 Z = 1.959964
 
 # label, baseline label, batches

@@ -1,7 +1,7 @@
 """Offline tests for the perch node (no PX4 / Gazebo / ROS graph needed).
 
 Run with the occwm venv (needs torch for the sim comparison):
-    /home/sup/data/venvs/occwm/bin/python -m pytest -q perchpilot/ros/test_perch_node.py
+    python3 -m pytest -q perchpilot/ros/test_perch_node.py
 """
 import ast
 import math
@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -731,7 +733,7 @@ def test_q2_window_c5v2_columns():
         w.add([0, 0, 9.8], [0, 0, 0], 5.0, True, 0.04, 1, 0.1, slip_disp=(0.25 * (i % 2), -0.1))
     a = w.array()
     assert a.shape == (80, 13) and a[1, 11] == pytest.approx(0.25) and a[0, 12] == pytest.approx(-0.1)
-    belief = Path("/home/sup/data/perchpilot/runs/q2_belief_v2_small")
+    belief = DATA_ROOT / 'runs/q2_belief_v2_small'
     if belief.exists():
         from perch_q2 import BeliefNet
         net = BeliefNet(belief)

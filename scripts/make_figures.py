@@ -1,4 +1,5 @@
 """Tổng hợp kết quả P6 từ JSON đã lưu, dùng Matplotlib Agg trên CPU."""
+import os
 import argparse
 import json
 import math
@@ -11,13 +12,15 @@ from statistics import mean, quantiles, stdev
 
 import matplotlib
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
 PROJECT = Path(__file__).resolve().parents[1]
 RESULTS = PROJECT / "results"
-RUNS = Path("/home/sup/data/perchpilot/runs")
+RUNS = DATA_ROOT / 'runs'
 P1 = re.compile(r"(p1[ab])_s\d+(_rescored)?")
 P2 = re.compile(r"(p2_perc|p2_norho)_s(\d+)")
 CASES = {"nominal": "Danh nghĩa", "hard": "Ca khó"}

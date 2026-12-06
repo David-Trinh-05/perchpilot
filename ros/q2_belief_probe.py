@@ -8,6 +8,7 @@ unit hover thrust, plus white noise), thrust_cmd01 rescaled to the sim TW, the t
     python perchpilot/ros/q2_belief_probe.py RUN_DIR [--belief DIR] [--f-offset 5.3]
 """
 from __future__ import annotations
+import os
 
 import argparse
 import json
@@ -15,6 +16,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from perch_q2 import BeliefNet  # noqa: E402
@@ -69,7 +72,7 @@ def variants(w, f_offset, rng, tw_real=2.25, tw_sim=3.0):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_dir")
-    ap.add_argument("--belief", default="/home/sup/data/perchpilot/runs/q2_belief_v2_small")
+    ap.add_argument("--belief", default=str(DATA_ROOT / 'runs/q2_belief_v2_small'))
     ap.add_argument("--f-offset", type=float, default=5.3)
     a = ap.parse_args(argv)
     net = BeliefNet(a.belief)

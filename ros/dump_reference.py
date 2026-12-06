@@ -1,4 +1,5 @@
 """Prepare offline PyTorch inference and Python flight replay references for perch_core."""
+import os
 import argparse
 import json
 from collections import deque
@@ -14,6 +15,8 @@ from perch_core import (ActionScale, Inputs, Phase, PhaseCfg, PhaseMachine, Poli
                         rot_y, rot_z, rot_to_quat)
 from perch_q2 import BeliefNet, Q2Cfg, Q2Verifier, SensorWindow
 from plate_perception import PlateKF, plate_in_camera, tag_measurement
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 
 COUNT = 1000
@@ -245,7 +248,7 @@ def main():
     parser.add_argument("--policy", required=True, type=Path)
     parser.add_argument("--belief", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--sitl-root", type=Path, default=Path("/home/sup/data/perchpilot/sitl_eval"))
+    parser.add_argument("--sitl-root", type=Path, default=DATA_ROOT / 'sitl_eval')
     parser.add_argument("--policy-log", default="main_p2y_v0")
     parser.add_argument("--q2-log", default="q2_dthr_v7_qos")
     parser.add_argument("--replay-only", action="store_true", help="skip inference fixtures from the SITL logs")

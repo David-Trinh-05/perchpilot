@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # Start an ISOLATED PX4 SITL stack for PerchPilot (does not touch other projects):
 #   - gz server, partition "perchpilot" (other projects use the default partition)
-#   - PX4 instance 7 (others use 0..N small), own working dir under /home/sup/data
+#   - PX4 instance 7 (others use 0..N small), own working dir under the data directory
 #   - Micro XRCE-DDS agent on UDP 8899 (others use 8888), ROS_DOMAIN_ID=77
 # PIDs are recorded in $RUN/pids so sitl_down.sh only stops what we started.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 # default: our separate PX4 copy with the perch-mode patch (px4_patches/0001); never the other project's tree
-PX4_DIR=${PX4_DIR:-/home/sup/data/perchpilot/PX4-perch}
+PX4_DIR=$(realpath -m -- "${PX4_DIR:-${PERCHPILOT_DATA:-./data}/PX4-perch}")
 export PX4_SIM_MODEL=${PX4_SIM_MODEL:-gz_x500_perch}
 if [[ ! "$PX4_SIM_MODEL" =~ ^gz_[a-zA-Z0-9_-]+$ ]]; then
   echo "PX4_SIM_MODEL must have the form gz_<model>" >&2
   exit 2
 fi
 PX4_GZ_MODEL_POSE=${PX4_GZ_MODEL_POSE:-1.55,0,0.25,0,0,0}
-RUN=/home/sup/data/perchpilot/sitl
+RUN=$(realpath -m -- "${PERCHPILOT_DATA:-./data}/sitl")
 mkdir -p "$RUN/px4_i7"
 : > "$RUN/pids"
 

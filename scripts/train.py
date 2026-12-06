@@ -6,6 +6,7 @@ Adds to the pilot script (train_pilot.py, kept for reproducing G1-G1d):
   * best checkpoint by periodic deterministic evaluation at the TARGET config
   * Wilson 95% intervals, results JSON (docs/CONTRACTS.md C3), TorchScript export (C1)
 """
+import os
 import argparse
 import json
 import math
@@ -16,6 +17,8 @@ from pathlib import Path
 
 import torch
 import torch.nn as nn
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -190,7 +193,7 @@ def main():
     ap.add_argument("--std_max", type=float, default=None)
     ap.add_argument("--eval_every", type=int, default=100)
     ap.add_argument("--eval_n", type=int, default=1024)
-    ap.add_argument("--out_root", default="/home/sup/data/perchpilot/runs")
+    ap.add_argument("--out_root", default=str(DATA_ROOT / 'runs'))
     args = ap.parse_args()
 
     out = Path(args.out_root) / args.name

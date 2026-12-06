@@ -2,9 +2,9 @@
 # Run once per batch, by the SITL operator under C6.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
-python=${PERCH_PYTHON:-/home/sup/data/venvs/occwm/bin/python}
-px4_ros_setup=${PX4_ROS_SETUP:-/home/sup/ws_px4/install/setup.bash}
-state=/home/sup/data/perchpilot/sitl
+python=${PERCH_PYTHON:-python3}
+px4_ros_setup=${PX4_ROS_SETUP:-$HOME/ws_px4/install/setup.bash}
+state=$(realpath -m -- "${PERCHPILOT_DATA:-./data}/sitl")
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
   exec "$python" "$here/ros/eval_node.py" --help

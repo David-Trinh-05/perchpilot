@@ -78,10 +78,7 @@ struct Args {
     kf_q_acc: f32,
     #[arg(long, default_value = "placeholder", value_parser = parse_enum::<Rule>)]
     verify_rule: Rule,
-    #[arg(
-        long,
-        default_value = "/home/sup/data/perchpilot/runs/q2_belief_v2_small"
-    )]
+    #[arg(long, default_value_os_t = data_root().join("runs/q2_belief_v2_small"))]
     q2_belief: PathBuf,
     #[arg(long, default_value_os_t = default_decide_json())]
     q2_decide_json: PathBuf,
@@ -131,6 +128,12 @@ struct Args {
     dry_run: bool,
 }
 
+fn data_root() -> PathBuf {
+    env::var_os("PERCHPILOT_DATA")
+        .filter(|path| !path.is_empty())
+        .map_or_else(|| PathBuf::from("./data"), PathBuf::from)
+}
+
 fn default_decide_json() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../results/q2_decide_v3_v2_small_ens5.json")
 }
@@ -138,8 +141,8 @@ fn default_decide_json() -> PathBuf {
 fn px4_cli(args: &Args, cmd: &[&str]) -> Option<String> {
     let exe = [
         env::var_os("PX4_DIR").map(PathBuf::from),
-        Some("/home/sup/data/perchpilot/PX4-perch".into()),
-        Some("/home/sup/PX4-Autopilot".into()),
+        Some(data_root().join("PX4-perch")),
+        Some(data_root().join("PX4-Autopilot")),
     ]
     .into_iter()
     .flatten()

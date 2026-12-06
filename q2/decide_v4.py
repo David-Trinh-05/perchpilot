@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from q2 import fsm_features  # noqa: E402
@@ -585,7 +587,7 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--n_online", type=int, default=128)
     ap.add_argument("--bootstrap_seed", type=int, default=7024)
-    ap.add_argument("--episode_dir", type=Path, default=Path("/home/sup/data/perchpilot/q2eval"))
+    ap.add_argument("--episode_dir", type=Path, default=DATA_ROOT / 'q2eval')
     ap.add_argument("--results_dir", type=Path, default=ROOT / "results")
     evaluate(ap.parse_args())
 

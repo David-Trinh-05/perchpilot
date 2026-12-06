@@ -67,7 +67,7 @@ Cặp mới áp dụng đồng thời từ bước vật lý kế tiếp, kể c
 ```sh
 p4=perchpilot/gz/plugins/hold_pad
 "$p4/build/hold_margin_test" > /tmp/hold_margin.csv
-/home/sup/data/venvs/occwm/bin/python "$p4/test/compare_margin.py" /tmp/hold_margin.csv
+python3 "$p4/test/compare_margin.py" /tmp/hold_margin.csv
 
 p4_logs=$(mktemp -d /tmp/perchpilot-holdpad.XXXXXX)
 python3 "$p4/test/run_headless.py" "$p4_logs"

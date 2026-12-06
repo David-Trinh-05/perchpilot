@@ -1,15 +1,18 @@
 """Swap channel groups between SITL RELAX-end windows (strong grip, q2_probe_m1) and sim RELAX-end windows (same
 material) to find what drives p_slip -> 1 on SITL (ROS-free, CPU)."""
+import os
 import sys, json
 from pathlib import Path
 import numpy as np, torch
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 R = str(Path(__file__).resolve().parents[1])
 sys.path.insert(0, R); sys.path.insert(0, R + '/ros')
 from perch_q2 import BeliefNet
 from q2_belief_probe import windows
 from sim.contact_phase import SCRIPT, ContactCfg, ContactPhaseSim, decision_steps
-net = BeliefNet('/home/sup/data/perchpilot/runs/q2_belief_v2_small')
-W = [w for w in windows('/home/sup/data/perchpilot/sitl_eval/q2_probe_m1') if w['macro'] == 'RELAX' and w['trial'] in (1, 4)]
+net = BeliefNet(str(DATA_ROOT / 'runs/q2_belief_v2_small'))
+W = [w for w in windows(str(DATA_ROOT / 'sitl_eval/q2_probe_m1')) if w['macro'] == 'RELAX' and w['trial'] in (1, 4)]
 cfg = ContactCfg(num_envs=64, mu=((0.9, 0.9001),), f_hold_mg=((3.0, 3.0001),), plate_tilt_deg=(65, 65.001),
                  veh_speed=(0, 1e-6), tw_ratio=(2.26, 2.2601))
 sim = ContactPhaseSim(cfg, device='cpu', seed=1)

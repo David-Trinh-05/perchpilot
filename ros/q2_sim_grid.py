@@ -5,6 +5,7 @@ SELF_ABORT per rule and per material.
     python perchpilot/ros/q2_sim_grid.py [--n 256] [--json out.json]
 """
 from __future__ import annotations
+import os
 
 import argparse
 import json
@@ -13,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -31,7 +34,7 @@ def rule_rates(o):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n", type=int, default=256)
-    ap.add_argument("--belief", default="/home/sup/data/perchpilot/runs/q2_belief_v2_small")
+    ap.add_argument("--belief", default=str(DATA_ROOT / 'runs/q2_belief_v2_small'))
     ap.add_argument("--decide-json", default=str(ROOT / "results" / "q2_decide_v3_v2_small_ens5.json"))
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)

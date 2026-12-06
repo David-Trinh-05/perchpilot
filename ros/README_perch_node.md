@@ -16,13 +16,13 @@ Ngày 2026-11-19. Trạng thái: **đã test offline và Gazebo headless, CHƯA 
 ## 2. Python nào chạy được node
 
 - `python3` hệ thống (thực ra là `/usr/bin/python3`, 3.12.3) **không có torch**.
-- venv `/home/sup/data/venvs/occwm` cũng là CPython 3.12.3, có torch 2.15 và numpy 1.26.4 (trùng bản numpy apt mà ROS Jazzy dùng).
+- venv huấn luyện cũng là CPython 3.12.3, có torch 2.15 và numpy 1.26.4 (trùng bản numpy apt mà ROS Jazzy dùng).
 - Vì vậy chỉ cần source ROS rồi gọi python của venv. `PYTHONPATH` và `LD_LIBRARY_PATH` do `setup.bash` đặt là đủ. Đã thử: `import rclpy, px4_msgs, std_msgs, torch` đều được.
 
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/ws_px4/install/setup.bash
 export ROS_DOMAIN_ID=77
-/home/sup/data/venvs/occwm/bin/python perchpilot/ros/perch_node.py --run RUN_DIR
+python3 perchpilot/ros/perch_node.py --run RUN_DIR
 ```
 
 **Dự phòng không cần torch:** `--backend numpy` đọc `RUN/policy.npz`. Đã chạy được bằng `/usr/bin/python3`.
@@ -36,8 +36,8 @@ export ROS_DOMAIN_ID=77
 ## 3. Xuất chính sách (cho tới khi `train_pilot.py` tự ghi `policy.ts`)
 
 ```bash
-/home/sup/data/venvs/occwm/bin/python perchpilot/ros/export_policy.py \
-    --ckpt /home/sup/data/perchpilot/runs/g1_state_ppo/ckpt.pt --out /home/sup/data/perchpilot/export/g1_state_ppo
+python3 perchpilot/ros/export_policy.py \
+    --ckpt "${PERCHPILOT_DATA:-./data}/runs/g1_state_ppo/ckpt.pt" --out "${PERCHPILOT_DATA:-./data}/export/g1_state_ppo"
 ```
 
 - Trường `git` trong `policy.json` là hash lúc **xuất**, không phải lúc huấn luyện. `seed` mặc định là 0.
@@ -51,12 +51,12 @@ Source ROS và đặt `ROS_DOMAIN_ID=77` ở cả hai terminal. Camera dùng par
 ```bash
 # Terminal camera
 source /opt/ros/jazzy/setup.bash && export ROS_DOMAIN_ID=77
-GZ_PARTITION=perchpilot /home/sup/data/venvs/occwm/bin/python perchpilot/ros/tag_camera_sim.py
+GZ_PARTITION=perchpilot python3 perchpilot/ros/tag_camera_sim.py
 
 # Terminal chính sách
 source /opt/ros/jazzy/setup.bash && source ~/ws_px4/install/setup.bash && export ROS_DOMAIN_ID=77
-/home/sup/data/venvs/occwm/bin/python perchpilot/ros/perch_node.py --run RUN_DIR \
-    --thrust-model x500_perch_gz --log-dir /home/sup/data/perchpilot/sitl/perch_node_run1
+python3 perchpilot/ros/perch_node.py --run RUN_DIR \
+    --thrust-model x500_perch_gz --log-dir "${PERCHPILOT_DATA:-./data}/sitl/perch_node_run1"
 ```
 
 - Khi chọn `PX4_SIM_MODEL=gz_x500`, chạy camera với `--drone-model x500_7` hoặc export cùng `PX4_SIM_MODEL` trong terminal camera. Chọn `--thrust-model x500_gz` ở node chính sách. Xem [bảng thrust](../gz/models/x500_perch/README.md).
@@ -115,7 +115,7 @@ Trong đó `T = [[0,1,0],[1,0,0],[0,0,−1]]` và `F = diag(1,−1,−1)`; cả 
 
 ## 8. Đã test và chưa test
 
-**ĐÃ CHẠY** (`/home/sup/data/venvs/occwm/bin/python -m pytest -q perchpilot/ros/test_perch_node.py`): 34 passed, 1 skipped (test tuỳ chọn).
+**ĐÃ CHẠY** (`python3 -m pytest -q perchpilot/ros/test_perch_node.py`): 34 passed, 1 skipped (test tuỳ chọn).
 
 | Nhóm | Nội dung |
 |---|---|
@@ -131,7 +131,7 @@ Trong đó `T = [[0,1,0],[1,0,0],[0,0,−1]]` và `F = diag(1,−1,−1)`; cả 
 **Test tuỳ chọn ĐÃ CHẠY** với chính sách thật `g1_state_ppo` (xuất ra scratchpad):
 
 ```bash
-PERCH_RUN=<export_dir> PERCH_CKPT=/home/sup/data/perchpilot/runs/g1_state_ppo/ckpt.pt pytest -k real_policy -s
+PERCH_RUN=<export_dir> PERCH_CKPT="${PERCHPILOT_DATA:-./data}/runs/g1_state_ppo/ckpt.pt" pytest -k real_policy -s
 ```
 
 - TorchScript khớp `act_deterministic` (sai số < 1e-5).
@@ -433,8 +433,8 @@ So với `q2_dthr` (belief v2, load cell `servo`):
 Chạy từ thư mục gốc repo với venv `occwm`. **Replay** đọc log có sẵn:
 
 ```bash
-PY=/home/sup/data/venvs/occwm/bin/python
-LOG=/home/sup/data/perchpilot/sitl_eval
+PY=python3
+LOG="${PERCHPILOT_DATA:-./data}/sitl_eval"
 "$PY" perchpilot/ros/perch_dashboard.py --replay "$LOG/q2_b4e_qos" --trial 3
 # Chạy lệnh sau ở terminal khác nếu muốn mở đồng thời hai lượt.
 "$PY" perchpilot/ros/perch_dashboard.py --replay "$LOG/main_p2y_v15" --trial 1 --speed 1.0 --port 8766
@@ -447,7 +447,7 @@ Mở `http://127.0.0.1:8765/` (hoặc cổng đã chọn). Dùng thanh thời gi
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/ws_px4/install/setup.bash
 export ROS_DOMAIN_ID=77
-/home/sup/data/venvs/occwm/bin/python perchpilot/ros/perch_dashboard.py --live
+python3 perchpilot/ros/perch_dashboard.py --live
 ```
 
 Dashboard bind duy nhất `127.0.0.1` và truyền SSE tới trình duyệt. Live tham gia ROS domain 77 và lấy dữ liệu từ `/perchpilot/diag`, `/perch/hold_sensors` và `/px4_7/fmu/out/vehicle_odometry`. Dùng `perch_node` cùng checkout để có telemetry cửa sổ Q2. Khi có `eval_node` với publisher `/perchpilot/eval`, panel **truth (chỉ để chấm)** hiển thị đường bao lúc chạm và bộ đếm lô. Các trường bay và Q2 dùng telemetry của node điều khiển và cảm biến.
@@ -455,7 +455,7 @@ Dashboard bind duy nhất `127.0.0.1` và truyền SSE tới trình duyệt. Liv
 Replay đọc `node_ticks.jsonl`, `q2_samples.jsonl`, bản ghi diag do evaluator lưu và kết quả chấm trong `truth_ID.jsonl` / `trials.jsonl`. Khi có log console cùng tên lô trong thư mục replay hoặc `logs_agents/` cạnh `sitl_eval/`, dashboard dùng các mốc DEPART/DONE sau REST. Vị trí cũ có nhãn thời điểm lấy mẫu cuối. Ngưỡng B4e lấy từ bản ghi cấu hình `sitl_<tên-lô>.json` trong thư mục replay hoặc `perchpilot/results/`. Kênh thiếu mẫu hiện trống. Với lô có Q2, false-safe dùng chuẩn v1.2 tính từ lệnh OFF. Với lô placeholder, bộ đếm dùng kết quả sau disarm của evaluator.
 
 ```bash
-/home/sup/data/venvs/occwm/bin/python -m pytest -q perchpilot/ros/test_perch_dashboard.py
+python3 -m pytest -q perchpilot/ros/test_perch_dashboard.py
 ```
 
 ## Node Rust
@@ -470,9 +470,9 @@ source ~/ws_px4/install/setup.bash
 export LIBCLANG_PATH=/usr/lib/llvm-18/lib
 cargo build --manifest-path rs/Cargo.toml --release -p perch_node --features ros
 
-PY=/home/sup/data/venvs/occwm/bin/python
-RUN=/home/sup/data/perchpilot/runs/p2y_perc_s0
-BELIEF=/home/sup/data/perchpilot/runs/q2_belief_v7_full_s0
+PY=python3
+RUN="${PERCHPILOT_DATA:-./data}/runs/p2y_perc_s0"
+BELIEF="${PERCHPILOT_DATA:-./data}/runs/q2_belief_v7_full_s0"
 "$PY" ros/export_weights.py policy "$RUN/policy.ts"
 "$PY" ros/export_weights.py belief "$BELIEF/belief.ts"
 ```

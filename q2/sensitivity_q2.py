@@ -1,9 +1,12 @@
 """Train and lock independent Q2 policies for the six slip-sensor models."""
+import os
 import argparse
 import itertools
 import subprocess
 import sys
 from pathlib import Path
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,9 +21,9 @@ def main():
     ap.add_argument("--vib_scale", type=float, choices=(1.0, 0.5, 0.0))
     ap.add_argument("--slip_acc_in_imu", type=int, choices=(1, 0))
     ap.add_argument("--stage", choices=("all", "data", "train", "eval"), default="all")
-    ap.add_argument("--data_root", type=Path, default=Path("/home/sup/data/perchpilot/q2data"))
-    ap.add_argument("--out_root", type=Path, default=Path("/home/sup/data/perchpilot/runs"))
-    ap.add_argument("--episode_dir", type=Path, default=Path("/home/sup/data/perchpilot/q2eval"))
+    ap.add_argument("--data_root", type=Path, default=DATA_ROOT / 'q2data')
+    ap.add_argument("--out_root", type=Path, default=DATA_ROOT / 'runs')
+    ap.add_argument("--episode_dir", type=Path, default=DATA_ROOT / 'q2eval')
     ap.add_argument("--results_dir", type=Path, default=ROOT / "results")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=4)

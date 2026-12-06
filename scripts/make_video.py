@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dựng video demo PerchPilot từ log Gazebo và PX4 SITL trên CPU."""
 from __future__ import annotations
+import os
 
 import argparse
 from bisect import bisect_right
@@ -22,6 +23,8 @@ from matplotlib.ticker import MaxNLocator
 from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 import numpy as np
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 # These modules run offline and do not import ROS at module scope.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ros"))
 from eval_node import score_touch
@@ -31,7 +34,7 @@ from perch_q2 import N_CH, PH_PULL, PH_RELAX, SCHEDULE_V3, WIN
 from plate_perception import TAG_PERIOD
 from tag_camera_sim import X500_BASE_LINK_IN_MODEL
 
-ROOT = Path("/home/sup/data/perchpilot")
+ROOT = DATA_ROOT
 CODE_ROOT = Path(__file__).resolve().parents[1]   # folder that holds scripts/, results/
 DEFAULT_OUT = ROOT / "video/perchpilot_demo.mp4"
 MONTAGE_OUT = CODE_ROOT / "video/perchpilot_demo_v2.mp4"

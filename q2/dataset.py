@@ -19,7 +19,7 @@ Output (float16 windows, never in the repo):
   <out>/<split>/X_0000.npy   (n, 80, channels) float16
   <out>/<split>/Y_0000.npz   labels + metadata (see LABEL_KEYS)
   <out>/meta.json            sizes, class balance with Wilson 95% CIs, config
-Run: python q2/dataset.py --out /home/sup/data/perchpilot/q2data/<tag> [--device cuda]
+Run: python q2/dataset.py --out ${PERCHPILOT_DATA:-./data}/q2data/<tag> [--device cuda]
 """
 import argparse
 import json
