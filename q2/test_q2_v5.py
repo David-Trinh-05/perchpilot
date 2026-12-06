@@ -7,6 +7,7 @@ import sys
 import types
 
 import numpy as np
+import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,10 @@ V4_REF = "6805224"
 
 
 def test_dr_off_bitwise_against_v4():
-    source = subprocess.check_output(["git", "show", f"{V4_REF}:perchpilot/sim/contact_phase.py"], cwd=ROOT)
+    try:
+        source = subprocess.check_output(["git", "show", f"{V4_REF}:perchpilot/sim/contact_phase.py"], cwd=ROOT, stderr=subprocess.DEVNULL)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pytest.skip("reference commit is not in this repository's history")
     old = types.ModuleType("contact_phase_v4_reference")
     sys.modules[old.__name__] = old
     try:
