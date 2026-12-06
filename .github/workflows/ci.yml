@@ -21,6 +21,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rs
+      # Pinned to the toolchain the code was developed with; newer clippy adds lints that this code predates.
+      - run: |
+          rustup toolchain install 1.97.1 --profile minimal -c clippy -c rustfmt
+          rustup default 1.97.1
       - run: cargo fmt --manifest-path rs/Cargo.toml --check
       - run: cargo clippy --manifest-path rs/Cargo.toml --release --all-targets -- -D warnings
       # The two parity tests are #[ignore]: they need checkpoints and SITL logs that are not in the repo.
@@ -55,6 +59,9 @@ jobs:
     runs-on: ubuntu-24.04
     container: ros:jazzy-ros-base
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
     steps:
       - run: |
           apt-get update
@@ -63,6 +70,7 @@ jobs:
         with:
           persist-credentials: false
       - run: |
+          source /opt/ros/jazzy/setup.bash
           cd gz/plugins/hold_pad
           cmake -S . -B build
           cmake --build build
