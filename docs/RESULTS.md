@@ -28,6 +28,7 @@ Five Python tests are skipped: two compare the current simulator with an older v
 | Offline inference benchmark | policy p95 0.016 ms, belief p95 0.164 ms, tick p95 0.0135 ms | `perch_core/src/bin/perch_bench.rs` | `perch_bench` on the dumped fixtures | Measured here; not claimed in the README |
 | Rust SITL batch `main_rust_v15` | 10 trials at 1.5 m/s: touch 10/10, full cycle 9/10, false-safe 0/10 | `trials.jsonl` of that batch | counted from the log | **Reproduced** (needs local data) |
 | Python SITL batches | 0 m/s: touch 20/20, hold 19/20, cycle 19/20. 1.5 m/s: 20/20 on all. 3 m/s: touch 8/10, hold 8/10, cycle 8/10; false-safe 0 in all | `ros/README_perch_node.md` table; local `trials.jsonl` | counted from the logs | **Reproduced** (needs local data) |
+| Deployment-family SITL batches `main_p2y_v0`, `_v15`, `_v3` | 10 trials each at 0, 1.5 and 3 m/s: touch, hold and full cycle 10/10, false-safe 0 | local `trials.jsonl` of each batch; shown in the last card of the demo video | counted from the logs | **Reproduced** (needs local data) |
 | Plate incline 55–70° | training range | `sim/quad_perch_env.py` `plate_tilt_deg=(55.0, 70.0)` | read from code | The simulator samples this range. **SITL evaluation fixes the plate at 65°** (`ros/eval_node.py`, `tilt_deg`). So SITL covers 65° only |
 | Cart speed 0–3 m/s | training range | `sim/quad_perch_env.py` `veh_speed=(0.0, 3.0)` | read from code | Simulator range. SITL batches cover 0, 1.5 and 3 m/s |
 | Q1/Q2 training results (success rates, false-safe on test splits) | see `ros/README_perch_node.md`, `q2/README.md` | `scripts/train.py`, `q2/decide_v4.py` | **Not re-run**: 25–35 min of GPU training per seed | Not re-run |
@@ -62,6 +63,16 @@ PY
 ```
 
 The last value of each file is the running p95 at the end of that trial. Trials 5–10 give 0.112–0.114 ms; earlier trials give 0.051–0.066 ms, because the statistic accumulates over the process lifetime and the policy was not always active. The SITL run was not repeated; the figure comes from the existing log.
+
+## Demo
+
+`docs/media/perch_cycle.gif` (3.2 MB) is the first 38 s of `perchpilot_demo_v2.mp4`, a video drawn from SITL logs by `scripts/make_video.py`. It is not a screen recording and not hardware; the video says so in its footer. Checked against the log of the same trial (`main_p2y_v15`, trial 1): touch at 4.70 s, normal speed 1.29 m/s, tangential 0.20 m/s, alignment 15.5°, outcome `rest`, `cycle_complete` true. These match the values printed in the video.
+
+```bash
+ffmpeg -ss 0 -t 38 -i perchpilot_demo_v2.mp4 -vf "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/media/perch_cycle.gif
+```
+
+The video file is not in the repository (4.4 MB, `*.mp4` is git-ignored). The video was rendered on 2026-11-20; the render was not repeated here.
 
 ## Not covered
 

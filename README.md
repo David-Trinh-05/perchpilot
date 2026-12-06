@@ -6,6 +6,10 @@ Quadrotor learning **agile perching on inclined plates (55–70°) mounted on a 
 
 Course project for *Robotics & AI (PRRO317129)*. Detailed setup and reproduction commands (Vietnamese): [`README_vi.md`](README_vi.md).
 
+![Quadrotor approaching a plate on a cart at 1.5 m/s, perching, resting, then departing; plots of thrust, body rates and load cell](docs/media/perch_cycle.gif)
+
+*Simulation, not a real drone and not a screen recording. One perch–rest–depart cycle (trial 1 of SITL batch `main_p2y_v15`: cart 1.5 m/s, plate 65°), redrawn from the Gazebo and PX4 SITL logs at 0.4× speed. Captions in the video are in Vietnamese. The video is built by `scripts/make_video.py --montage` (see [`README_vi.md`](README_vi.md) §3.6) and needs the local logs; the GIF is its first 38 s ([how](docs/RESULTS.md#demo)).*
+
 | Folder | Content |
 |---|---|
 | [`sim/`](sim) | GPU simulator: quad + moving cart + inclined plate, PX4-like command delay, camera FOV, odometry noise, Kalman filter, optional 4-motor saturation/airmode model; contact-phase simulator for attachment verification |
