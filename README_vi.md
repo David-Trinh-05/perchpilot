@@ -6,14 +6,16 @@ Nhãn trạng thái dùng trong README: **ĐÃ CHẠY**, **CHƯA XONG**.
 
 ## 1. Môi trường
 
+Chạy ví dụ từ thư mục repo. Dữ liệu mặc định nằm ở `./data`. Đặt `PERCHPILOT_DATA` để trỏ đến dữ liệu đã có. Đường dẫn truyền trực tiếp qua CLI được ưu tiên.
+
 | Thành phần | Phiên bản / vị trí |
 |---|---|
 | GPU | RTX 4060 Laptop 8 GB (toàn bộ số liệu đo trên máy này) |
-| Python huấn luyện | `/home/sup/data/venvs/occwm/bin/python` (CPython 3.12.3, torch 2.15 + CUDA, numpy 1.26.4). Gọi tắt là `$PY` bên dưới |
+| Python huấn luyện | `python3` (CPython 3.12.3, torch 2.15 + CUDA, numpy 1.26.4). Gọi tắt là `$PY` bên dưới |
 | ROS 2 | Jazzy (`/opt/ros/jazzy`), workspace px4_msgs `~/ws_px4` |
 | Gazebo | Harmonic 8.11 |
-| PX4 | v1.15.4. Bản vá perch mode build trong một bản sao riêng, `/home/sup/data/perchpilot/PX4-perch` (`px4_patches/0001-perch-mode-land-detector.patch`) |
-| Dữ liệu lớn | `/home/sup/data/perchpilot/` gồm `runs/`, `queue/`, `sitl_eval/`, `q2data/`. Repo không chứa dữ liệu, checkpoint hay kết quả |
+| PX4 | v1.15.4. Bản vá perch mode build trong một bản sao riêng, `${PERCHPILOT_DATA:-./data}/PX4-perch` (`px4_patches/0001-perch-mode-land-detector.patch`) |
+| Dữ liệu lớn | `${PERCHPILOT_DATA:-./data}/` gồm `runs/`, `queue/`, `sitl_eval/`, `q2data/`. Repo không chứa dữ liệu, checkpoint hay kết quả |
 
 Mọi lệnh dưới đây chạy ở thư mục gốc của repo.
 
@@ -32,7 +34,7 @@ Node điều khiển viết bằng Rust (`rs/`): hướng dẫn build, xuất tr
 
 ## 3. Tái lập từng kết quả
 
-Huấn luyện chạy qua hàng đợi GPU (C4). Mỗi file `/home/sup/data/perchpilot/queue/NN_tên.job` chứa một dòng lệnh. Runner chạy dưới `systemd-inhibit` để laptop không suspend giữa chừng:
+Huấn luyện chạy qua hàng đợi GPU (C4). Mỗi file `${PERCHPILOT_DATA:-./data}/queue/NN_tên.job` chứa một dòng lệnh. Runner chạy dưới `systemd-inhibit` để laptop không suspend giữa chừng:
 
 ```bash
 IDLE_MAX=21600 setsid nohup systemd-inhibit --what=sleep:idle:handle-lid-switch --who=perchpilot \
@@ -46,20 +48,20 @@ Ngân sách `--minutes` của `train.py` đo bằng `time.monotonic()` nên th�
 ```bash
 # G1: state PPO, không trễ (checkpoint khởi động ấm cho P1), tạo bằng script tuần chạy thử,
 # kết quả gốc results/g1_state_ppo_summary.json. Kiểm tái lập bằng train.py: job 50_p0_g1repro20
-$PY scripts/train_pilot.py --minutes 20 --out /home/sup/data/perchpilot/runs/g1_state_ppo
+$PY scripts/train_pilot.py --minutes 20 --out "${PERCHPILOT_DATA:-./data}/runs/g1_state_ppo"
 # P1: trễ 40–60 ms, TW 1,9–2,6, đế 0,227 m; seed 0, 1, 2
 $PY scripts/train.py --name p1b_s0 --seed 0 --phase P1 --minutes 25 --tw 1.9,2.6 --pad_offset 0.227 \
-  --calib --hist --asym --init /home/sup/data/perchpilot/runs/g1_state_ppo/ckpt.pt --critic_warmup 50 \
+  --calib --hist --asym --init "${PERCHPILOT_DATA:-./data}/runs/g1_state_ppo/ckpt.pt" --critic_warmup 50 \
   --gate --ent_delay 0.003 --lr_max_delay 1e-4 --std_max 0.35
 # Chấm lại bằng mã metric hiện tại (4096 lượt, seed eval 12345)
-$PY scripts/eval_ckpt.py /home/sup/data/perchpilot/runs/p1b_s0
+$PY scripts/eval_ckpt.py "${PERCHPILOT_DATA:-./data}/runs/p1b_s0"
 ```
 
 ### 3.2 Q1 giai đoạn 2: camera, nhiễu odometry, ρ (ĐÃ CHẠY, 3 nhóm × 3 seed)
 
 ```bash
 $PY scripts/train.py --name p2_perc_s0 --seed 0 --perc --phase P2 --minutes 30 --tw 1.9,2.6 --pad_offset 0.227 \
-  --calib --hist --asym --v2 --init /home/sup/data/perchpilot/runs/p1b_s0/best.pt --critic_warmup 30 \
+  --calib --hist --asym --v2 --init "${PERCHPILOT_DATA:-./data}/runs/p1b_s0/best.pt" --critic_warmup 30 \
   --ent 0.003 --lr 1e-4 --lr_max 1e-4 --std_max 0.35
 # Ablation: p2_norho_sN = bỏ --perc, thêm --no_rho; p2_percnorho_sN = giữ --perc, thêm --no_rho
 ```
@@ -69,7 +71,7 @@ $PY scripts/train.py --name p2_perc_s0 --seed 0 --perc --phase P2 --minutes 30 -
 ```bash
 # p2y_perc_sN: mô hình 4 motor bão hoà + airmode, không có lệnh yaw (giống lúc triển khai)
 $PY scripts/train.py --name p2y_perc_s0 --seed 0 --perc --phase P2Y --minutes 35 --tw 1.9,2.6 --pad_offset 0.227 \
-  --calib --hist --asym --v2 --motor --yaw_scale 0 --init /home/sup/data/perchpilot/runs/p2_perc_s0/best.pt \
+  --calib --hist --asym --v2 --motor --yaw_scale 0 --init "${PERCHPILOT_DATA:-./data}/runs/p2_perc_s0/best.pt" \
   --critic_warmup 30 --ent 0.003 --lr 1e-4 --lr_max 1e-4 --std_max 0.35
 # Chấm lại với cấu hình khác: eval_ckpt.py RUN --set yaw_scale=0 --set motor_model=true --tag noyaw
 ```
@@ -77,8 +79,8 @@ $PY scripts/train.py --name p2y_perc_s0 --seed 0 --perc --phase P2Y --minutes 35
 ### 3.4 Thí nghiệm P6: độ nhạy, đối chứng, phân loại lỗi (ĐÃ CHẠY)
 
 ```bash
-$PY scripts/sensitivity.py /home/sup/data/perchpilot/runs/p2y_perc_s0 --n 4096 --seed 12345   # odo ×0/1/2/4, trễ 30–90 ms
-$PY scripts/baselines_q1.py --run /home/sup/data/perchpilot/runs/p2_perc_s0 --n 4096 --seed 12345  # B0 bay thẳng, B6 bay treo
+$PY scripts/sensitivity.py "${PERCHPILOT_DATA:-./data}/runs/p2y_perc_s0" --n 4096 --seed 12345   # odo ×0/1/2/4, trễ 30–90 ms
+$PY scripts/baselines_q1.py --run "${PERCHPILOT_DATA:-./data}/runs/p2_perc_s0" --n 4096 --seed 12345  # B0 bay thẳng, B6 bay treo
 ```
 
 ### 3.5 Q2: xác nhận bám (ĐÃ CHẠY v4–v7 quy mô đầy đủ)
@@ -95,12 +97,12 @@ Giao thức v4 (đặc tả v1.2) có 4 split: train, val, dev_ood, test.
 | v7 | `sensor_dr=1,slip_sensor=1,imu_hold=1` | Thêm IMU giữ mẫu 100 Hz như PX4 SITL |
 
 ```bash
-D=/home/sup/data/perchpilot/q2data/v7_full; R=/home/sup/data/perchpilot/runs
+D="${PERCHPILOT_DATA:-./data}/q2data/v7_full"; R="${PERCHPILOT_DATA:-./data}/runs"
 $PY q2/dataset.py --protocol v4 --cfg sensor_dr=1,slip_sensor=1,imu_hold=1 --out $D --seed 0 --chunk 2048 \
   --n_train 200000 --n_val 20000 --n_dev_ood 20000 --n_test 20000 --device cuda
 for s in 0 1 2 3 4; do $PY q2/train_belief.py --data $D --tag v7_full_s$s --out_root $R --seed $s --epochs 16 --bs 512 --device cuda; done
 $PY q2/decide_v4.py --data $D --tag full --belief $R/q2_belief_v7_full_s{0,1,2,3,4} --device cuda   # → results/q2_v7_full{,_lock}.json
-$PY q2/sitl_external.py && $PY q2/eval_sitl_external.py --data /home/sup/data/perchpilot/q2data/sitl_ext ...  # tập test ngoài từ log SITL
+$PY q2/sitl_external.py && $PY q2/eval_sitl_external.py --data "${PERCHPILOT_DATA:-./data}/q2data/sitl_ext" ...  # tập test ngoài từ log SITL
 ```
 
 Các phiên bản khác (v4, v5, v6) chạy cùng lệnh, chỉ đổi cờ `--cfg` của dataset theo bảng trên.
@@ -131,13 +133,13 @@ Chỉ chạy 1 SITL một lúc. Các mặc định của `run_sitl_eval.sh` là 
 ```bash
 (cd gz/plugins/hold_pad && cmake -S . -B build && cmake --build build)   # plugin HoldPad + test C++
 # Lô chính Q1 + Q3 (một vật liệu bám chắc):
-scripts/run_sitl_eval.sh --name main_p2y_v15 --policy-run /home/sup/data/perchpilot/runs/p2y_perc_s0 \
+scripts/run_sitl_eval.sh --name main_p2y_v15 --policy-run "${PERCHPILOT_DATA:-./data}/runs/p2y_perc_s0" \
   --trials 10 --eval-seed 12345 --speeds '1.5' --rest-s 5 --timeout-s 45
 # Lô Q2 (lưới 3 × 3 vật liệu, luật B4e với ngưỡng từ q2_v6_full_lock.json ở trần 0,02):
 PERCH_NODE_ARGS='--verify-rule fsm_b4e --q2-slip-off 0.5467 9.2340 0.7578' scripts/run_sitl_eval.sh \
-  --name q2_b4e --policy-run /home/sup/data/perchpilot/runs/p2y_perc_s0 --trials 27 --speeds '0' \
+  --name q2_b4e --policy-run "${PERCHPILOT_DATA:-./data}/runs/p2y_perc_s0" --trials 27 --speeds '0' \
   --mu '0.2;0.5;0.9' --f-hold-n '10.13;24.3;60.75' --q2 --rest-s 10 --timeout-s 50
-# D-thr: PERCH_NODE_ARGS='--verify-rule dthr --q2-belief /home/sup/data/perchpilot/runs/q2_belief_v7_full_s0 --q2-tau 0.44 --q2-s 1.01'
+# D-thr: PERCH_NODE_ARGS="--verify-rule dthr --q2-belief ${PERCHPILOT_DATA:-./data}/runs/q2_belief_v7_full_s0 --q2-tau 0.44 --q2-s 1.01"
 scripts/sitl_down.sh          # chỉ dừng các PID do sitl_up.sh ghi lại
 $PY ros/q2_pool.py ...        # gộp các lô cùng cấu hình: Wilson, Newcombe, Fisher
 ```

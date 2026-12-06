@@ -3,6 +3,7 @@
 Privileged state (no vision yet) - goal is only to measure learnability and
 wall-clock training time on the RTX 4060 before building the visuomotor stack.
 """
+import os
 import argparse
 import json
 import sys
@@ -10,6 +11,8 @@ import time
 from pathlib import Path
 
 import torch
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sim.quad_perch_env import EnvCfg, QuadPerchEnv  # noqa: E402
@@ -63,7 +66,7 @@ def main():
     ap.add_argument("--hist", action="store_true", help="action history in obs + timeout penalty + delay curriculum")
     ap.add_argument("--init", default=None, help="warm-start from a checkpoint (same obs dim)")
     ap.add_argument("--gate", action="store_true", help="success-gated delay curriculum: +1 step when success >= 0.7")
-    ap.add_argument("--out", default="/home/sup/data/perchpilot/runs/g1_state_ppo")
+    ap.add_argument("--out", default=str(DATA_ROOT / 'runs/g1_state_ppo'))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

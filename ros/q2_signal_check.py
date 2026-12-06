@@ -12,7 +12,7 @@ Per macro segment (RELAX, PULL0.3, PULL0.6, PULL0.9) and per trial / sim batch:
   slip     SITL: mean HoldPad slip speed [m/s] (truth); sim: fraction of steps with margin < 0
   contact  fraction of samples with the contact flag set
 
-    python perchpilot/ros/q2_signal_check.py /home/sup/data/perchpilot/sitl_eval/<probe run> [--json out.json]
+    python perchpilot/ros/q2_signal_check.py ${PERCHPILOT_DATA:-./data}/sitl_eval/<probe run> [--json out.json]
 """
 from __future__ import annotations
 

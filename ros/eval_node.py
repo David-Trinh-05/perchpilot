@@ -1,5 +1,6 @@
 """Score repeated PerchPilot trials on one running PX4/Gazebo session."""
 from __future__ import annotations
+import os
 
 import argparse
 from collections import deque
@@ -17,8 +18,10 @@ import numpy as np
 from perch_core import read_px4_param, rot_to_quat
 from tag_camera_sim import parse_pose_v, simulated_tag_measurements, start_tag_camera
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 PROJECT = Path(__file__).resolve().parents[1]
-TRUTH_ROOT = Path('/home/sup/data/perchpilot/sitl_eval')
+TRUTH_ROOT = DATA_ROOT / 'sitl_eval'
 WORLD = '/world/perch_world'
 DRONE, CART = 'x500_perch_7', 'perch_cart'
 CART_START = np.array([8.0, 0.0, 0.45])
@@ -548,8 +551,8 @@ def provenance(args):
                                           'PERCH_EFFECTIVE_NODE_ARGS', 'PERCH_LOAD_CELL', 'PERCH_SLIP_SENSOR',
                                           'PERCH_Q2_LOCK')}
     so = PROJECT / 'gz' / 'plugins' / 'hold_pad' / 'build' / 'libHoldPad.so'
-    world = Path('/home/sup/data/perchpilot/sitl/perch_world.sdf')
-    px4_dir = Path(os.environ.get('PX4_DIR', '/home/sup/data/perchpilot/PX4-perch'))
+    world = DATA_ROOT / 'sitl/perch_world.sdf'
+    px4_dir = Path(os.environ.get('PX4_DIR', str(DATA_ROOT / 'PX4-perch')))
     fp = re.findall(r'<footprint_half_(x|y)>([^<]*)<', world.read_text()) if world.exists() else []
     try:
         px4_git = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=px4_dir, text=True).strip()

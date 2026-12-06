@@ -10,6 +10,7 @@ Phases
      re-arm, detach, depart.
 All samples go to a JSON log for offline analysis.
 """
+from pathlib import Path
 import json
 import math
 import os
@@ -23,8 +24,10 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPo
 from px4_msgs.msg import (OffboardControlMode, TrajectorySetpoint, VehicleRatesSetpoint, VehicleCommand,
                           VehicleStatus, VehicleLocalPosition, VehicleAttitude, SensorCombined, VehicleLandDetected)
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 NS = "/px4_7"
-OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/sup/data/perchpilot/sitl/g2_probe.json"
+OUT = sys.argv[1] if len(sys.argv) > 1 else str(DATA_ROOT / 'sitl/g2_probe.json')
 
 
 def gz_pub(topic, msgtype, payload):

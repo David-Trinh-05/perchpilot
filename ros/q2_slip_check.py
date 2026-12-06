@@ -5,7 +5,7 @@ PULL0.6, PULL0.9) and for the first 2 s of REST, the accumulated displacement [m
 truth (/perch/slip_truth, valid samples only: d_true over the same wall-time span, shifted by the 10 ms sensor delay), and the HoldPad
 slip speed (hold_truth). Also the per-50-ms-bin error of the measured path length.
 
-    python perchpilot/ros/q2_slip_check.py /home/sup/data/perchpilot/sitl_eval/q2_probe_m4 [--json out.json]
+    python perchpilot/ros/q2_slip_check.py ${PERCHPILOT_DATA:-./data}/sitl_eval/q2_probe_m4 [--json out.json]
 """
 from __future__ import annotations
 

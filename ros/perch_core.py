@@ -34,6 +34,8 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
+
 G = 9.81
 TAG_LOSS_MAX = 2.0
 
@@ -925,7 +927,7 @@ class PhaseMachine:
 
 
 def default_px4_dir():
-    for d in (os.environ.get("PX4_DIR"), "/home/sup/data/perchpilot/PX4-perch", "/home/sup/PX4-Autopilot"):
+    for d in (os.environ.get("PX4_DIR"), str(DATA_ROOT / 'PX4-perch'), str(DATA_ROOT / 'PX4-Autopilot')):
         if d and Path(d, "build/px4_sitl_default/bin/px4-param").exists():
             return d
     return None

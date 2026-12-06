@@ -8,7 +8,7 @@ Also reports: EKF2 vs truth (position offset/scatter, velocity, attitude, yaw), 
 command->motion delay of the body rates (cross-correlation of commanded vs true body rates), and the Gazebo
 real-time factor (sim_t vs wall over the pose stream).
 
-    python perchpilot/ros/sitl_obs_check.py /home/sup/data/perchpilot/sitl_eval/<name> [--json out.json]
+    python perchpilot/ros/sitl_obs_check.py ${PERCHPILOT_DATA:-./data}/sitl_eval/<name> [--json out.json]
 """
 from __future__ import annotations
 

@@ -1,10 +1,11 @@
 """Train the Q2 belief net on a dataset made by q2/dataset.py.
 
 Outputs:
-  /home/sup/data/perchpilot/runs/q2_belief_<tag>/{best.pt, belief.ts, belief.json, train_log.json}
+  ${PERCHPILOT_DATA:-./data}/runs/q2_belief_<tag>/{best.pt, belief.ts, belief.json, train_log.json}
   perchpilot/results/q2_belief_<tag>.json   (C3-style; proportions as Wilson {p, lo, hi})
-Run: python q2/train_belief.py --data /home/sup/data/perchpilot/q2data/<ds> --tag <tag> [--drop fnormal] [--device cuda]
+Run: python q2/train_belief.py --data ${PERCHPILOT_DATA:-./data}/q2data/<ds> --tag <tag> [--drop fnormal] [--device cuda]
 """
+import os
 import argparse
 import hashlib
 import json
@@ -15,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -106,7 +109,7 @@ def main():
                          "strict = margin >= 0 at every step (v1 label); nofall = no fall within 10 s")
     ap.add_argument("--max_train", type=int, default=None)
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--out_root", default="/home/sup/data/perchpilot/runs")
+    ap.add_argument("--out_root", default=str(DATA_ROOT / 'runs'))
     ap.add_argument("--results_dir", default=str(ROOT / "results"))
     args = ap.parse_args()
     torch.set_num_threads(args.threads)

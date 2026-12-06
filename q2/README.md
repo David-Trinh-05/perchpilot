@@ -39,8 +39,8 @@ v1 (PRESS ở 1,0·hover, sau đó PROBE hạ thrust) dựa trên ý "ép bằng
 | `q2/decide_v3.py` | (v3, mục 10) Lịch dò thích nghi (dừng sớm theo p_slip), ensemble và luật "phải qua PULL 0,3", FSM B4a/B4b với dò lưới, bảng H2 ở cùng false-safe, kiểm tra vòng kín online. |
 
 Dữ liệu và checkpoint **không** nằm trong repo:
-- dataset: `/home/sup/data/perchpilot/q2data/<tag>/`;
-- checkpoint: `/home/sup/data/perchpilot/runs/q2_belief_<tag>/` (`best.pt`, `belief.ts`, `belief.json`).
+- dataset: `${PERCHPILOT_DATA:-./data}/q2data/<tag>/`;
+- checkpoint: `${PERCHPILOT_DATA:-./data}/runs/q2_belief_<tag>/` (`best.pt`, `belief.ts`, `belief.json`).
 
 Chỉ commit JSON nhỏ trong `results/`: `q2_belief_<tag>.json`, `q2_decide_<tag>.json`, `q2_decide_<tag>_curve.json`.
 
@@ -48,11 +48,11 @@ Chỉ commit JSON nhỏ trong `results/`: `q2_belief_<tag>.json`, `q2_decide_<ta
 
 ```bash
 cd perchpilot
-PY=/home/sup/data/venvs/occwm/bin/python
+PY=python3
 $PY q2/test_contact_phase.py
-$PY q2/dataset.py --out /home/sup/data/perchpilot/q2data/v2_small --n_train 60000 --n_val 10000 --n_test 10000 --chunk 1024
-$PY q2/train_belief.py --data /home/sup/data/perchpilot/q2data/v2_small --tag v2_small --epochs 12
-$PY q2/decide.py --belief /home/sup/data/perchpilot/runs/q2_belief_v2_small --tag v2_small --n_val 8192 --n_test 8192
+$PY q2/dataset.py --out "${PERCHPILOT_DATA:-./data}/q2data/v2_small" --n_train 60000 --n_val 10000 --n_test 10000 --chunk 1024
+$PY q2/train_belief.py --data "${PERCHPILOT_DATA:-./data}/q2data/v2_small" --tag v2_small --epochs 12
+$PY q2/decide.py --belief "${PERCHPILOT_DATA:-./data}/runs/q2_belief_v2_small" --tag v2_small --n_val 8192 --n_test 8192
 ```
 
 Tuỳ chọn hay dùng:

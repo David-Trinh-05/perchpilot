@@ -1,10 +1,13 @@
 """G0: measure raw simulator throughput (env-steps/s) vs number of envs."""
+import os
 import json
 import sys
 import time
 from pathlib import Path
 
 import torch
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sim.quad_perch_env import EnvCfg, QuadPerchEnv, hold_margin, G  # noqa: E402
@@ -43,7 +46,7 @@ def main():
         del env
         torch.cuda.empty_cache()
     print(json.dumps(res, indent=1))
-    out = Path("/home/sup/data/perchpilot/g0_bench.json")
+    out = DATA_ROOT / 'g0_bench.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1))
 

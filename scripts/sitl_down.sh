@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop ONLY the processes started by sitl_up.sh (recorded PIDs), never anything else.
-RUN=/home/sup/data/perchpilot/sitl
+RUN=$(realpath -m -- "${PERCHPILOT_DATA:-./data}/sitl")
 [ -f "$RUN/pids" ] || { echo "no pid file"; exit 0; }
 killed=""
 while read -r name pid; do

@@ -3,7 +3,7 @@
 # Each .job holds ONE shell command line, executed with cwd=perchpilot/.
 # State: NN_name.job -> .running -> .done | .failed ; log: NN_name.log
 # Exits after IDLE_MAX seconds without new jobs (default 4 h).
-Q=/home/sup/data/perchpilot/queue
+Q=$(realpath -m -- "${PERCHPILOT_DATA:-./data}/queue")
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IDLE_MAX=${IDLE_MAX:-14400}
 mkdir -p "$Q"

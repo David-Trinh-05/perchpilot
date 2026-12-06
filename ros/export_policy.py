@@ -3,8 +3,8 @@ policy.ts (TorchScript: RunningNorm + actor mean, clamped to [-1, 1]), policy.js
 fallback policy.npz (proposed C1 extension, see README_perch_node.md).
 
 Interim tool until train_pilot.py writes these files itself. Run with the occwm venv:
-    /home/sup/data/venvs/occwm/bin/python perchpilot/ros/export_policy.py \
-        --ckpt /home/sup/data/perchpilot/runs/g1_state_ppo/ckpt.pt --out /path/to/export_dir
+    python3 perchpilot/ros/export_policy.py \
+        --ckpt ${PERCHPILOT_DATA:-./data}/runs/g1_state_ppo/ckpt.pt --out /path/to/export_dir
 """
 import argparse
 import json

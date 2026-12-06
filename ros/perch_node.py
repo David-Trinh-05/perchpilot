@@ -12,7 +12,7 @@ Run (torch is not installed for the system python; the occwm venv has the same C
 sourced ROS 2 PYTHONPATH works with it):
     source /opt/ros/jazzy/setup.bash && source ~/ws_px4/install/setup.bash
     export ROS_DOMAIN_ID=77
-    /home/sup/data/venvs/occwm/bin/python perchpilot/ros/perch_node.py --run RUN_DIR [options]
+    python3 perchpilot/ros/perch_node.py --run RUN_DIR [options]
 See README_perch_node.md.
 """
 from __future__ import annotations
@@ -27,6 +27,8 @@ from collections import deque
 from pathlib import Path
 
 import numpy as np
+
+DATA_ROOT = Path(os.environ.get("PERCHPILOT_DATA") or "./data")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perch_core import (ActionScale, DroneState, Inputs, Phase, PhaseCfg, PhaseMachine, PolicyRunner,  # noqa: E402
@@ -68,7 +70,7 @@ def parse_args(argv=None):
                     help="KF white-acceleration PSD [m^2/s^3]; 0.5 gave |v| noise ~0.3 m/s on a static cart in SITL")
     ap.add_argument("--verify-rule", default="placeholder", choices=["placeholder", "none", "dthr", "fsm_b4b", "fsm_b4e", "probe"],
                     help="VERIFY: Q2 rule (none = motors off at touchdown; probe = full v2 schedule, measurement)")
-    ap.add_argument("--q2-belief", default="/home/sup/data/perchpilot/runs/q2_belief_v2_small",
+    ap.add_argument("--q2-belief", default=str(DATA_ROOT / 'runs/q2_belief_v2_small'),
                     help="dir with belief.ts + belief.json (C5 raw window in)")
     ap.add_argument("--q2-decide-json", default=str(Path(__file__).resolve().parents[1] / "results" /
                                                     "q2_decide_v3_v2_small_ens5.json"),

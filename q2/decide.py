@@ -26,7 +26,7 @@ B7 on the schedule (perfect p_hold at the 4 decision points), B7-static (knows m
 CURRENT cart acceleration only), always MOTORS_OFF at touchdown (no confirmation), always OFF
 after RELAX, and the no-PULL ablation of D-thr (decide only after RELAX, else ABORT).
 
-Run: python q2/decide.py --belief /home/sup/data/perchpilot/runs/q2_belief_<tag> --tag <tag>
+Run: python q2/decide.py --belief ${PERCHPILOT_DATA:-./data}/runs/q2_belief_<tag> --tag <tag>
 """
 import argparse
 import json
