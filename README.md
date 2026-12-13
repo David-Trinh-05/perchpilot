@@ -21,6 +21,26 @@ Course project for *Robotics & AI (PRRO317129)*. Detailed setup and reproduction
 | [`px4_patches/`](px4_patches) | PX4 patch: "perch mode" so the land detector allows re-arming on a moving vehicle |
 | [`scripts/`](scripts) | Training, evaluation, sensitivity, isolated SITL launch, batch SITL evaluation, tables, figures, video from logs |
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Train["Training (GPU PyTorch)"]
+        Sim["sim/: quad + moving cart + inclined plate, PX4-like delay, noise"] --> PPO["rl/: PPO policy"]
+        Sim --> Q2["q2/: attachment dataset, 1D-CNN belief net, decision rules"]
+    end
+    PPO -- "weight export" --> Node
+    Q2 -- "weight export" --> Node
+    subgraph SITL["PX4 v1.15.4 SITL + Gazebo Harmonic"]
+        PX4["PX4 with perch-mode patch"] --> Gz["gz/: x500_perch, moving cart, HoldPad plugin"]
+    end
+    Node["Onboard node: ros/ Python or rs/ Rust<br/>perception KF, policy, phase machine, attachment check"] -- "offboard commands" --> PX4
+    Gz -- "odometry, tag detections, load cell, slip sensor" --> Node
+    Eval["Evaluator and batch SITL scripts"] -.-> Node
+```
+
+Each perch cycle runs through the phases approach, perch, verify attachment, rest and depart. Motors are switched off only after the verification step confirms the attachment. The Python and Rust nodes use the same topics and log format.
+
 ## Quick start
 
 No GPU, ROS or data needed (3 Rust tests, about 10 s after the first build):
