@@ -36,7 +36,19 @@ fn reference_batch(root: &Path, name: &str, width: usize) -> Vec<f32> {
 #[test]
 #[ignore = "needs the offline checkpoint and SITL fixtures from dump_reference.py"]
 fn torch_weights_parity() {
-    let root = fixtures();
+    compare_exports(&fixtures(), &["random", "sitl"], TOLERANCE);
+}
+
+#[test]
+#[ignore = "generate with ros/synthetic_parity.py"]
+fn synthetic_weights_parity() {
+    let root = PathBuf::from(env::var_os("PERCH_SYNTHETIC").expect("set PERCH_SYNTHETIC"));
+    for name in ["28-11", "55-13"] {
+        compare_exports(&root.join(name), &["synthetic"], 1e-5);
+    }
+}
+
+fn compare_exports(root: &Path, inputs: &[&str], tolerance: f64) {
     for source in ["", "-pt"] {
         let policy_dir = root.join(format!("policy{source}"));
         let belief_dir = root.join(format!("belief{source}"));
@@ -46,8 +58,8 @@ fn torch_weights_parity() {
         let mut policy = Policy::load(&policy_dir).unwrap();
         let mut belief = Belief::load(&belief_dir).unwrap();
         let n = policy.meta.obs_dim;
-        for input in ["random", "sitl"] {
-            let data = reference_batch(&root, &format!("policy_{input}"), n + 4);
+        for input in inputs {
+            let data = reference_batch(root, &format!("policy_{input}"), n + 4);
             let mut err = 0.0_f32;
             for row in data.chunks_exact(n + 4) {
                 for (a, &b) in policy.infer(&row[..n]).into_iter().zip(&row[n..]) {
@@ -56,10 +68,10 @@ fn torch_weights_parity() {
                 }
             }
             eprintln!("policy{source} {input}: max action error {err:.8e}");
-            assert!(f64::from(err) <= TOLERANCE);
+            assert!(f64::from(err) <= tolerance);
             let n_ch = belief.channels;
             let features = n_ch * C5_ROWS;
-            let data = reference_batch(&root, &format!("belief_{input}"), features + 3);
+            let data = reference_batch(root, &format!("belief_{input}"), features + 3);
             let mut err = [0.0_f32; 3];
             let mut window: C5Samples = [[0.0; C5_V2]; C5_ROWS];
             for row in data.chunks_exact(features + 3) {
@@ -76,7 +88,7 @@ fn torch_weights_parity() {
                 "belief{source} {input}: max p_hold {:.8e}, p_slip {:.8e}, margin {:.8e}",
                 err[0], err[1], err[2]
             );
-            assert!(err[..2].iter().all(|&x| f64::from(x) <= TOLERANCE));
+            assert!(err.iter().all(|&x| f64::from(x) <= tolerance));
         }
     }
 }

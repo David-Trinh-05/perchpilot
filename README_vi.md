@@ -19,6 +19,8 @@ Chạy ví dụ từ thư mục repo. Dữ liệu mặc định nằm ở `./dat
 
 Mọi lệnh dưới đây chạy ở thư mục gốc của repo.
 
+Có thể [chấm lại 90 lượt SITL và đối chiếu PyTorch với Rust](docs/replay/README.md) trên CPU. Lượt Rust số 4 đã bám và khởi động lại động cơ thành công nhưng chưa hoàn tất phục hồi.
+
 Node điều khiển viết bằng Rust (`rs/`): hướng dẫn build, xuất trọng số, chạy và kiểm chứng ở mục [Node Rust](ros/README_perch_node.md#node-rust).
 
 ## 2. Phần tự làm và phần dùng sẵn

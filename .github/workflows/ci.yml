@@ -27,7 +27,7 @@ jobs:
           rustup default 1.97.1
       - run: cargo fmt --all --manifest-path rs/Cargo.toml --check
       - run: cargo clippy --manifest-path rs/Cargo.toml --release --all-targets -- -D warnings
-      # The two parity tests are #[ignore]: they need checkpoints and SITL logs that are not in the repo.
+      # The Python job also builds synthetic parity inputs. Trained inputs stay local.
       - run: cargo test --manifest-path rs/Cargo.toml --release
 
   python:
@@ -53,6 +53,15 @@ jobs:
           PYTHONPATH: .:ros:q2
           MPLCONFIGDIR: /tmp/mpl
           CUDA_VISIBLE_DEVICES: ""
+
+      - name: Audit seven SITL batches and compare PyTorch exports with Rust
+        env:
+          PYTHONPATH: .:ros:q2
+          PERCH_SYNTHETIC: ${{ runner.temp }}/perch-check
+        run: |
+          python ros/cycle_audit.py
+          python ros/synthetic_parity.py "$PERCH_SYNTHETIC"
+          cargo test --manifest-path rs/Cargo.toml --release --locked --test parity synthetic_weights_parity -- --ignored --nocapture
 
   holdpad:
     name: Gazebo HoldPad plugin (build + C++ tests)

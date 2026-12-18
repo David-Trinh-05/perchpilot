@@ -16,7 +16,7 @@ Course project for *Robotics & AI (PRRO317129)*. Detailed setup and reproduction
 | [`rl/`](rl) | Minimal PPO (asymmetric critic, warm start with input expansion) |
 | [`q2/`](q2) | Attachment verification: dataset, 1D-CNN belief net, decision rules (learned D-thr, FSM baselines B4a–B4e), locked-threshold evaluation protocol with paired bootstrap |
 | [`ros/`](ros) | ROS 2 nodes: policy node, tag/camera simulator, evaluator, Q2 verifier, browser dashboard; weight export for the Rust node |
-| [`rs/`](rs) | Onboard node rewritten in Rust: `perch_core` (perception KF, phase machine, Q2 rules, pure-Rust f32 MLP/1D-CNN inference) and `perch_node` (ROS 2 via `r2r`). Same topics and log format as the Python node; parity ≤ 5e-6 on policy and belief outputs (replayed commands ≤ 1.1e-5), inference p95 0.11 ms in SITL |
+| [`rs/`](rs) | Onboard node rewritten in Rust: `perch_core` (perception KF, phase machine, Q2 rules, pure-Rust f32 MLP/1D-CNN inference) and `perch_node` (ROS 2 via `r2r`). Same topics and log format as the Python node; maximum observed difference 5.01e-6 on policy and belief outputs (replayed commands ≤ 1.1e-5), inference p95 0.11 ms in SITL |
 | [`gz/`](gz) | Gazebo world, `x500_perch` model, `HoldPad` C++ system plugin (finite holding force, load cell, optical slip sensor) |
 | [`px4_patches/`](px4_patches) | PX4 patch: "perch mode" so the land detector allows re-arming on a moving vehicle |
 | [`scripts/`](scripts) | Training, evaluation, sensitivity, isolated SITL launch, batch SITL evaluation, tables, figures, video from logs |
@@ -63,14 +63,16 @@ $PY scripts/train.py --name p1 --phase P1 --minutes 25 --calib --hist --asym --g
 
 ## Results
 
-[`docs/RESULTS.md`](docs/RESULTS.md) lists each published number with its source, how it was re-checked and whether it needs local data. Headline: Rust and PyTorch agree to 5e-6 on policy and belief outputs; 10 Rust SITL trials at 1.5 m/s gave 10/10 touches and 9/10 full cycles.
+[`docs/RESULTS.md`](docs/RESULTS.md) lists each published number with its source, how it was re-checked and whether it needs local data. Headline: the largest observed difference across policy and belief outputs was 5.01e-6. Ten Rust SITL trials at 1.5 m/s gave 10/10 touches and 9/10 full cycles.
+
+**[Re-score 90 recorded trials and test the Rust port](docs/replay/README.md)** · In Rust trial 4, the drone held and rearmed but failed recovery. The audit preserves that distinction. A second check generates synthetic PyTorch networks and compares their exported outputs with Rust on CPU.
 
 ## Limitations
 
 - Simulation only. No real drone, no real contact or camera data.
 - SITL covers a 65° plate; 55–70° is the range sampled in the GPU simulator.
 - The Rust node has a SITL log at 1.5 m/s only (10 trials). Larger batches (0, 1.5, 3 m/s) used the Python node.
-- Checkpoints, logs and datasets are not published, so the parity and SITL numbers cannot yet be re-checked from a clone.
+- The public trial table supports rescoring. Recreating trained-network parity and entire flights requires the original checkpoints and logs.
 - 10–20 SITL trials per setting is a small sample; see the confidence intervals in `ros/README_perch_node.md`.
 - Two tests that compare against an older simulator version skip on a clean clone.
 

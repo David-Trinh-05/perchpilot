@@ -495,7 +495,7 @@ CHECK=/tmp/perchpilot-rust-check
 "$PY" ros/dump_reference.py --policy "$RUN" --belief "$BELIEF" --out "$CHECK"
 cargo test --manifest-path rs/Cargo.toml --release
 PERCH_RUST_CHECK="$CHECK" cargo test --manifest-path rs/Cargo.toml \
-  --release -- --include-ignored --nocapture
+  --release -- --include-ignored --skip synthetic_weights_parity --nocapture
 cargo run --manifest-path rs/Cargo.toml --release -p perch_core --bin perch_bench -- "$CHECK"
 ```
 

@@ -1,6 +1,6 @@
 # Results
 
-Experiment logs, checkpoints and datasets are **not** in this repository. Where a number comes from a local log, the row says so and gives the command that extracts it. Status values:
+The [compact record audit](replay/README.md) now reproduces counts from 90 trials and adds a synthetic parity test. Full logs and trained checkpoints remain local. The tables below describe the original checks. Where a number comes from a local log, the row says so and gives the command that extracts it. Status values:
 **Reproduced** (re-computed from the source files named in the row), **Partially**, **Not re-run**.
 A number marked "needs local data" can be re-checked only by someone who has the checkpoint or log; a stranger cloning the repo cannot.
 
@@ -9,7 +9,7 @@ Environment of every re-check below: Ubuntu 24.04, Intel i7-13700H, RTX 4060 Lap
 ## What anyone can run (no GPU, no ROS, no data)
 
 ```bash
-(cd rs && cargo test --release)      # 3 core tests pass; 2 parity tests are #[ignore] (need local data)
+(cd rs && cargo test --release)      # 3 core tests pass; 3 parity tests are #[ignore], including one with generated inputs
 pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements-ci.txt
 PYTHONPATH=.:ros:q2 python -m pytest -q q2 scripts ros     # 96 passed, 5 skipped
 (cd gz/plugins/hold_pad && cmake -S . -B build && cmake --build build && ./build/footprint_test && ./build/hold_margin_test && ./build/load_cell_test && ./build/slip_sensor_test)
@@ -23,7 +23,7 @@ Five Python tests are skipped: two compare the current simulator with an older v
 | --- | --- | --- | --- | --- |
 | Rust policy vs PyTorch | max action error 5.0e-6 (random inputs), 2.6e-6 (SITL observations) | `rs/perch_core/tests/parity.rs`, `ros/dump_reference.py` | See "Parity" below | **Reproduced** (needs local data) |
 | Rust belief net vs PyTorch | p_hold 8.3e-7, p_slip 1.5e-6 | same | same | **Reproduced** (needs local data) |
-| Python node replay, 7 scenarios | phase and decision match 100%; command error up to **1.09e-5** | `python_node_replay_parity` | same | **Reproduced.** The 1.09e-5 exceeds the "parity ≤ 5e-6" in the README table, which holds for policy and belief outputs only |
+| Python node replay, 7 scenarios | phase and decision match 100%; command error up to **1.09e-5** | `python_node_replay_parity` | same | **Reproduced.** The command metric includes processing beyond neural inference |
 | Rust inference time p95 in SITL | 0.11 ms | `infer_ms_stats` in the SITL log | See "Inference time" below | **Reproduced** (needs local data). It is a cumulative p95 of one process on a laptop and covers inference only, not the 100 Hz loop |
 | Offline inference benchmark | policy p95 0.016 ms, belief p95 0.164 ms, tick p95 0.0135 ms | `perch_core/src/bin/perch_bench.rs` | `perch_bench` on the dumped fixtures | Measured here; not claimed in the README |
 | Rust SITL batch `main_rust_v15` | 10 trials at 1.5 m/s: touch 10/10, full cycle 9/10, false-safe 0/10 | `trials.jsonl` of that batch | counted from the log | **Reproduced** (needs local data) |
@@ -41,7 +41,7 @@ RUN=<policy run dir, e.g. runs/p2y_perc_s0>
 BELIEF=<belief run dir, e.g. runs/q2_belief_v7_full_s0>
 CHECK=$(mktemp -d)
 PYTHONPATH=ros $PY ros/dump_reference.py --policy "$RUN" --belief "$BELIEF" --out "$CHECK"
-PERCH_RUST_CHECK="$CHECK" cargo test --manifest-path rs/Cargo.toml --release -- --include-ignored --nocapture
+PERCH_RUST_CHECK="$CHECK" cargo test --manifest-path rs/Cargo.toml --release -- --include-ignored --skip synthetic_weights_parity --nocapture
 cargo run --manifest-path rs/Cargo.toml --release -p perch_core --bin perch_bench -- "$CHECK"
 ```
 
