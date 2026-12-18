@@ -10,7 +10,7 @@ Environment of every re-check below: Ubuntu 24.04, Intel i7-13700H, RTX 4060 Lap
 
 ```bash
 (cd rs && cargo test --release)      # 3 core tests pass; 3 parity tests are #[ignore], including one with generated inputs
-pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements-ci.txt
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements-ci.txt
 PYTHONPATH=.:ros:q2 python -m pytest -q q2 scripts ros     # 96 passed, 5 skipped
 (cd gz/plugins/hold_pad && cmake -S . -B build && cmake --build build && ./build/footprint_test && ./build/hold_margin_test && ./build/load_cell_test && ./build/slip_sensor_test)
 ```
